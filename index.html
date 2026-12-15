@@ -61,29 +61,36 @@
         </header>
 
         <main class="grid">
+            <a class="deck-card" href="./01-overview-slides.html" style="--card-accent: var(--slate)">
+                <div class="deck-top"><span class="deck-num">Deck 01 · Overview</span><span class="deck-badge">14 頁 · 總覽主線</span></div>
+                <h2>研究總覽與全域主線（Executive Overview）</h2>
+                <p>10 分鐘掌握全局：臨床動機、W-P → 官方同部位 W-C 指標演進、1A–1D 與雙路架構全景對照、最新雙教師排序蒸餾（W-C 0.710 / Test 0.939）與刪除忠實度。</p>
+                <div class="deck-foot"><span>總覽主線（不含臨床原圖）</span><span class="go">開啟簡報 →</span></div>
+            </a>
+
             <a class="deck-card" href="./02-backbones-pooling-slides.html" style="--card-accent: var(--accent-2)">
-                <div class="deck-top"><span class="deck-num">Deck 01 · Baselines</span><span class="deck-badge">9 頁</span></div>
+                <div class="deck-top"><span class="deck-num">Deck 02 · Baselines</span><span class="deck-badge">9 頁</span></div>
                 <h2>純視覺骨幹與 MIL 聚合機制消融</h2>
                 <p>DINOv2-B、DINOv3-B（Frozen/FT）、GastroNet、Stage-2 v2 與單 VLM（CLIP/BiomedCLIP）橫評；Gated-ABMIL / MeanPool / Sparsemax / Ranking 消融。</p>
                 <div class="deck-foot"><span>純視覺基線與聚合頭</span><span class="go">開啟簡報 →</span></div>
             </a>
 
             <a class="deck-card" href="./03-kyoto-dual-distill-slides.html" style="--card-accent: var(--sage)">
-                <div class="deck-top"><span class="deck-num">Deck 02 · Main Method</span><span class="deck-badge">10 頁</span></div>
-                <h2>Kyoto-Guided 雙路與蒸餾拔 VLM（1D）</h2>
-                <p>Zero-shot 京都先驗篩選、雙路融合（Kyoto / Hybrid / Align 0.5 / Tri-Fusion / CZ / WC-BPR），以及推論拔除 VLM 守住 0.938 AUC 並反升 W-C。</p>
-                <div class="deck-foot"><span>最高診斷 0.938–0.940</span><span class="go">開啟簡報 →</span></div>
+                <div class="deck-top"><span class="deck-num">Deck 03 · Main Method</span><span class="deck-badge">11 頁</span></div>
+                <h2>Kyoto-Guided 雙路與雙教師蒸餾拔 VLM（1D）</h2>
+                <p>Zero-shot 京都先驗篩選、雙路融合、推論拔除 VLM（W-C 0.674），以及最新 EndoVLM-LoRA＋BiomedCLIP 雙教師排序蒸餾（純單模 DINOv2-B 達 W-C 0.710 / Test 0.939）。</p>
+                <div class="deck-foot"><span>單模最佳平衡 0.939 / W-C 0.710</span><span class="go">開啟簡報 →</span></div>
             </a>
 
             <a class="deck-card" href="./04-endovlm-experiments-slides.html" style="--card-accent: var(--accent)">
-                <div class="deck-top"><span class="deck-num">Deck 03 · EndoVLM (1C)</span><span class="deck-badge">10 頁</span></div>
+                <div class="deck-top"><span class="deck-num">Deck 04 · EndoVLM (1C)</span><span class="deck-badge">10 頁</span></div>
                 <h2>EndoVLM 單模型專題（全場最高 W-C 0.733）</h2>
                 <p>凍結三層表徵消融（cls768 / feat768 / fg512）、純跑凍結 vs. Baseline、無洩漏 Self-Bootstrapped LoRA、Text Branch 消融與全域 Pareto 取捨。</p>
                 <div class="deck-foot"><span>最高同部位定位 0.733</span><span class="go">開啟簡報 →</span></div>
             </a>
 
             <a class="deck-card" href="./05-faithfulness-stats-slides.html" style="--card-accent: var(--slate)">
-                <div class="deck-top"><span class="deck-num">Deck 04 · Faithfulness &amp; Stats</span><span class="deck-badge">6 頁</span></div>
+                <div class="deck-top"><span class="deck-num">Deck 05 · Faithfulness &amp; Stats</span><span class="deck-badge">6 頁</span></div>
                 <h2>因果忠實度與統計顯著性驗證</h2>
                 <p>Lesion Removal / Swap 因果介入實驗、Attention Deletion 忠實度曲線與 15 runs Paired Wilcoxon 檢定（臨床個案胃鏡原圖於現場 Meeting 檢視）。</p>
                 <div class="deck-foot"><span>因果介入與 p &lt; 0.0001</span><span class="go">開啟簡報 →</span></div>
@@ -92,7 +99,7 @@
 
         <footer>
             <span>操作方式：進入任一簡報後可用 ← → / Space 翻頁 · 點圖放大 · ESC 總覽 · F 全螢幕</span>
-            <span>數據來源：paper_metrics_official_k15.csv · results_lesion_removal · results_stats</span>
+            <span>數據來源：paper_metrics_official_k15.csv · evl_distill_summary.csv · results_lesion_removal · results_stats</span>
         </footer>
     </div>
 </body>

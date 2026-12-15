@@ -534,25 +534,25 @@ img,
                 <div class="cover-rule enter-rule"></div>
                 <span class="cover-kicker enter-fade-up" style="--delay:0.06s">Deck 03 · Kyoto-Guided Dual-Branch &amp; Distilled Single-Model (1D)</span>
                 <h1 class="cover-title enter-blur-in" style="--delay:0.12s">Kyoto-Guided 雙路架構與「訓練雙路→推論拔 VLM」蒸餾實驗</h1>
-                <p class="cover-sub enter-fade-up" style="--delay:0.20s">完整呈現本論文核心方法主線：如何以 Kyoto 臨床語意先驗引導高診斷視覺骨幹，並在推論期拔除 VLM 達成<strong>零額外成本、最高 0.938–0.940 診斷</strong>。</p>
+                <p class="cover-sub enter-fade-up" style="--delay:0.20s">完整呈現本論文核心方法主線：如何以 Kyoto 臨床語意先驗與 <strong>EndoVLM-LoRA＋BiomedCLIP 雙教師排序蒸餾</strong>引導視覺骨幹，並在推論期拔除所有教師達成<strong>零額外成本、Test AUC 0.939 與官方 W-C 0.710</strong>。</p>
                 <div class="cover-meta enter-fade-up" style="--delay:0.28s">
                     <div>
                         <div class="meta-k">核心技術組件</div>
-                        <div class="meta-v">Branch B Kyoto Prompt 先驗 + Global Z-Score<br>Logit 注入 · L_align 蒸餾 · PriorDropout(0.5)</div>
+                        <div class="meta-v">Branch B Kyoto Prompt 先驗 + Global Z-Score<br>L_align · PriorDropout(0.5) · 無洩漏雙教師排序蒸餾</div>
                     </div>
                     <div>
                         <div class="meta-k">雙路最高診斷</div>
                         <div class="meta-v">Test AUC <strong>0.9405</strong>（D2-B Hybrid）<br>Test AUC <strong>0.9404</strong> / W-C <strong>0.673</strong>（D2-B Align 0.5）</div>
                     </div>
                     <div>
-                        <div class="meta-k">1D 蒸餾拔 VLM 突破</div>
-                        <div class="meta-v">S2v2 Tri-Fusion <code style="color:#f4a98c">raw_no_vlm</code><br>Test AUC <strong>0.9377</strong> · W-C <strong>0.674</strong> · P@1 <strong>0.894</strong></div>
+                        <div class="meta-k">1D 雙教師蒸餾突破（最新）</div>
+                        <div class="meta-v">0.7 EVL + 0.3 BM → <code style="color:#f4a98c">純單模 DINOv2-B</code><br>Test AUC <strong>0.9390</strong> · W-C <strong>0.710</strong> (p=0.008**)</div>
                     </div>
                 </div>
             </div>
             <footer class="slide-foot" style="border-color:rgba(250,249,247,0.14);color:var(--dark-muted)">
                 <span>Deck 03 · Kyoto-Guided Dual-Branch K-ABMIL &amp; 1D Distillation</span>
-                <span class="pg">01 / 10</span>
+                <span class="pg">01 / 11</span>
             </footer>
         </div>
     </section>
@@ -562,8 +562,8 @@ img,
         <div class="slide-content">
             <header class="slide-head">
                 <span class="kicker enter-fade-up">01 · Executive Summary</span>
-                <h2 class="heading enter-blur-in" style="--delay:0.06s">雙路引導守住 0.940 診斷，而「拔除推論 VLM」反而讓同部位 W-C 再跳升 +0.043</h2>
-                <p class="lead enter-fade-up" style="--delay:0.12s">全部數據同步自 <span class="tag-inline">paper_metrics_official_k15.csv</span>，涵蓋 Zero-shot 先驗篩選、雙路融合與 Tri-Fusion 蒸餾拔 VLM。</p>
+                <h2 class="heading enter-blur-in" style="--delay:0.06s">拔 VLM 讓 W-C 升至 0.674；升級雙教師排序蒸餾再破 0.710（Test 0.939）</h2>
+                <p class="lead enter-fade-up" style="--delay:0.12s">全部數據同步自 <span class="tag-inline">paper_metrics_official_k15.csv</span> 與 <span class="tag-inline">evl_distill_summary.csv</span>，涵蓋 Zero-shot、雙路融合與雙教師單模蒸餾。</p>
             </header>
             <div class="slide-body">
                 <div class="kpi-grid">
@@ -573,19 +573,19 @@ img,
                         <p class="kpi-note">D2-B CLIP Hybrid（Align 0.5 亦達 0.9404，Stage-2 v2 Hybrid 0.9403）</p>
                     </article>
                     <article class="kpi enter-fade-up" style="--delay:0.14s; --kpi-accent:var(--accent)">
-                        <span class="kpi-label">1D 拔 VLM Test AUC</span>
-                        <span class="kpi-num">0.9377</span>
-                        <p class="kpi-note">S2v2 Tri-Fusion <span class="tag-inline">raw_no_vlm</span>，推論零 VLM 成本仍守住 0.938</p>
+                        <span class="kpi-label">雙教師 1D Test AUC</span>
+                        <span class="kpi-num">0.9390</span>
+                        <p class="kpi-note">0.7 EVL + 0.3 BM 蒸餾進純單模 DINOv2-B，推論零教師仍守住 <strong>0.939</strong></p>
                     </article>
                     <article class="kpi enter-fade-up" style="--delay:0.20s; --kpi-accent:var(--accent-2)">
-                        <span class="kpi-label">1D 拔 VLM 官方 W-C</span>
-                        <span class="kpi-num">0.674</span>
-                        <p class="kpi-note">比推論留 VLM（0.631）反升 <strong>+0.043</strong>，免除 VLM 部位偏見</p>
+                        <span class="kpi-label">雙教師 1D 官方 W-C</span>
+                        <span class="kpi-num">0.710</span>
+                        <p class="kpi-note">較 Baseline 顯著提升 <strong>+0.073 (p=0.008**)</strong>，較純 BM 拔 VLM（0.674）再 +0.036</p>
                     </article>
                     <article class="kpi enter-fade-up" style="--delay:0.26s; --kpi-accent:var(--slate)">
-                        <span class="kpi-label">1D 拔 VLM Top-1 命中率</span>
-                        <span class="kpi-num">0.894</span>
-                        <p class="kpi-note">P@1 高達 <strong>89.4%</strong>（全場最高水準之一），極適合臨床輔助挑圖</p>
+                        <span class="kpi-label">雙教師 1D 單元命中 UP@1</span>
+                        <span class="kpi-num">0.707</span>
+                        <p class="kpi-note">同部位單元 Top-1 追平 EndoVLM-LoRA（0.703），且 P@1 達 <strong>0.885</strong></p>
                     </article>
                 </div>
                 <div class="split">
@@ -607,7 +607,7 @@ img,
             </div>
             <footer class="slide-foot">
                 <span>Deck 03 · Kyoto-Guided Dual-Branch K-ABMIL &amp; 1D Distillation</span>
-                <span class="pg">02 / 10</span>
+                <span class="pg">02 / 11</span>
             </footer>
         </div>
     </section>
@@ -650,7 +650,7 @@ img,
             </div>
             <footer class="slide-foot">
                 <span>架構圖：kyoto_guided_abmil_architecture.png</span>
-                <span class="pg">03 / 10</span>
+                <span class="pg">03 / 11</span>
             </footer>
         </div>
     </section>
@@ -702,7 +702,7 @@ img,
             </div>
             <footer class="slide-foot">
                 <span>對應特徵：biomedclip_kyoto_prior_scores.csv · clip_kyoto_prior_scores.csv</span>
-                <span class="pg">04 / 10</span>
+                <span class="pg">04 / 11</span>
             </footer>
         </div>
     </section>
@@ -734,7 +734,7 @@ img,
             </div>
             <footer class="slide-foot">
                 <span>滑鼠移至各列檢視完整 95% CI</span>
-                <span class="pg">05 / 10</span>
+                <span class="pg">05 / 11</span>
             </footer>
         </div>
     </section>
@@ -773,7 +773,7 @@ img,
             </div>
             <footer class="slide-foot">
                 <span>對應資料夾：results_kyoto · results_hybrid · results_extended</span>
-                <span class="pg">06 / 10</span>
+                <span class="pg">06 / 11</span>
             </footer>
         </div>
     </section>
@@ -813,7 +813,7 @@ img,
             </div>
             <footer class="slide-foot">
                 <span>架構圖：distilled_single_inference_architecture.png</span>
-                <span class="pg">07 / 10</span>
+                <span class="pg">07 / 11</span>
             </footer>
         </div>
     </section>
@@ -845,7 +845,7 @@ img,
             </div>
             <footer class="slide-foot">
                 <span>對應模型：*_raw_no_vlm 系列</span>
-                <span class="pg">08 / 10</span>
+                <span class="pg">08 / 11</span>
             </footer>
         </div>
     </section>
@@ -883,18 +883,66 @@ img,
             </div>
             <footer class="slide-foot">
                 <span>所有數據同步自 paper_metrics_official_k15.csv</span>
-                <span class="pg">09 / 10</span>
+                <span class="pg">09 / 11</span>
             </footer>
         </div>
     </section>
 
-    <!-- SLIDE 10: CLOSING -->
-    <section class="slide slide-dark" id="slide-10" role="region" aria-label="Slide 10: 總結" data-slide-index="9">
+    <!-- SLIDE 10: DUAL-TEACHER RANKING DISTILLATION (NEW BREAKTHROUGH) -->
+    <section class="slide" id="slide-10" role="region" aria-label="Slide 10: 雙教師排序蒸餾突破" data-slide-index="9">
+        <div class="slide-content">
+            <header class="slide-head">
+                <span class="kicker enter-fade-up">09 · Latest Breakthrough: Dual-Teacher Ranking Distillation</span>
+                <h2 class="heading enter-blur-in" style="--delay:0.06s">最新突破：EndoVLM-LoRA ＋ BiomedCLIP 雙教師排序蒸餾 → 純單模 DINOv2-B</h2>
+                <p class="lead enter-fade-up" style="--delay:0.12s">無洩漏 5-Fold × 3-Seed 蒸餾：訓練期融合 0.7 EVL + 0.3 BM 排序（KL + Cosine），推論期完全拔除雙教師</p>
+            </header>
+            <div class="slide-body">
+                <div class="tbl-box enter-fade-up" style="--delay:0.10s">
+                    <table class="booktabs">
+                        <thead>
+                            <tr>
+                                <th>實驗設定（無洩漏 5-Fold × 3-Seed）</th>
+                                <th>推論模式</th>
+                                <th class="num">Test AUC</th>
+                                <th class="num">W-P</th>
+                                <th class="num">P@1</th>
+                                <th class="num">UP@1</th>
+                                <th class="num">官方 W-C [95% CI]</th>
+                                <th class="num">ΔW-C vs Base</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td class="em">Stage-2 v2 Baseline（無教師）</td><td>純單模對照</td><td class="num em">0.9403</td><td class="num">0.7770</td><td class="num">0.8269</td><td class="num">0.6507</td><td class="num">0.638 [0.586, 0.690]</td><td class="num">ref</td></tr><tr><td class="em">S2v2 Tri-Fusion 拔 VLM（純 BM 教師）</td><td>1D 單模推論</td><td class="num em">0.9377</td><td class="num">0.8418</td><td class="num">0.8942</td><td class="num">0.6725</td><td class="num">0.674 [0.623, 0.726]</td><td class="num">+0.036 (p=0.187)</td></tr><tr><td class="em">EndoVLM-LoRA feat768（1C 教師）</td><td>純 EVL 單模</td><td class="num em">0.9039</td><td class="num">0.7949</td><td class="num">0.6635</td><td class="num">0.7031</td><td class="num">0.733 [0.687, 0.777]</td><td class="num">+0.095 (p=0.003**)</td></tr><tr><td class="em">S2v2 EVL 蒸餾單模型（純 EVL KL+Cos）</td><td>1D 單模推論</td><td class="num em">0.9383</td><td class="num">0.8371</td><td class="num">0.8654</td><td class="num">0.6900</td><td class="num">0.698 [0.651, 0.745]</td><td class="num">+0.061 (p=0.015*)</td></tr><tr class="hl"><td class="em">S2v2 雙教師蒸餾單模型（0.7 EVL+0.3 BM）</td><td>1D 零教師推論</td><td class="num em">0.9390</td><td class="num">0.8526</td><td class="num">0.8846</td><td class="num">0.7074</td><td class="num em-accent">0.710 [0.664, 0.755]</td><td class="num">+0.073 (p=0.008**)</td></tr><tr><td class="em">Stage-1 D2-B EVL 蒸餾（KL+Cos）</td><td>1D 單模推論</td><td class="num em">0.9333</td><td class="num">0.8126</td><td class="num">0.8462</td><td class="num">0.6856</td><td class="num">0.686 [0.639, 0.732]</td><td class="num">+0.049 (p=0.059)</td></tr><tr class="hl"><td class="em">雙模型分數融合上限（0.5 S2v2+0.5 EVL）</td><td>雙模推論上限</td><td class="num em">0.9377</td><td class="num">0.8599</td><td class="num">0.8846</td><td class="num">0.7467</td><td class="num em-accent">0.742 [0.691, 0.793]</td><td class="num">+0.105 (p=&lt;0.001***)</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="split">
+                    <div class="ed-card tint enter-fade-up" style="--delay:0.18s; --card-accent:var(--accent)">
+                        <h3>雙教師互補：打破「高診斷 vs. 高定位」取捨</h3>
+                        <ul class="ed-list">
+                            <li><strong>EndoVLM-LoRA</strong> 提供細粒度同部位對比（W-C 0.733），<strong>BiomedCLIP</strong> 補充京都語意與跨視角抑噪；純單模 DINOv2-B 同時拿下 <strong>Test AUC 0.9390</strong> 與 <strong>W-C 0.710（+0.073, p=0.008**）</strong>。</li>
+                        </ul>
+                    </div>
+                    <div class="ed-card sage enter-fade-up" style="--delay:0.24s; --card-accent:var(--sage)">
+                        <h3>消融驗證與效率—效能光譜</h3>
+                        <ul class="ed-list">
+                            <li>純 EVL 蒸餾於 S2v2 達 <strong>0.698 (p=0.015*)</strong>、於 Stage-1 D2-B 升至 <strong>0.686</strong>；雙模型推論融合上限為 <strong>0.742 (p&lt;0.001***)</strong>，單模蒸餾已以單骨幹取回主力增益。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <footer class="slide-foot">
+                <span>同步自 results_wc/evl_distill_summary.csv（配對 2,000-bootstrap 檢定）</span>
+                <span class="pg">10 / 11</span>
+            </footer>
+        </div>
+    </section>
+
+    <!-- SLIDE 11: CLOSING -->
+    <section class="slide slide-dark" id="slide-11" role="region" aria-label="Slide 11: 總結" data-slide-index="10">
         <div class="slide-content">
             <header class="slide-head" style="border-color:rgba(250,249,247,0.16)">
-                <span class="kicker enter-fade-up" style="color:var(--accent-2)">09 · Summary &amp; Deployment Takeaway</span>
-                <h2 class="heading enter-blur-in" style="--delay:0.06s;color:var(--dark-text)">Deck 03 總結：1D 蒸餾單模型達成「0.938 診斷 × 0.894 P@1 × 零 VLM 成本」</h2>
-                <p class="lead enter-fade-up" style="--delay:0.12s;color:var(--dark-muted)">清楚確立雙路與 1D 蒸餾路線的實務優勢，與 Deck 04（EndoVLM-LoRA）形成互補的 Pareto 前緣。</p>
+                <span class="kicker enter-fade-up" style="color:var(--accent-2)">10 · Summary &amp; Deployment Takeaway</span>
+                <h2 class="heading enter-blur-in" style="--delay:0.06s;color:var(--dark-text)">Deck 03 總結：雙教師 1D 蒸餾達成「0.939 診斷 × 0.710 W-C × 零教師成本」</h2>
+                <p class="lead enter-fade-up" style="--delay:0.12s;color:var(--dark-muted)">成功將 EndoVLM-LoRA 與 Kyoto 臨床語意雙重蒸餾進單一 DINOv2-B，建立新的單模型 Pareto 前緣。</p>
             </header>
             <div class="slide-body">
                 <div class="grid-3">
@@ -905,22 +953,22 @@ img,
                         </ul>
                     </div>
                     <div class="ed-card dark-card enter-fade-up" style="--delay:0.18s; --card-accent:var(--sage)">
-                        <h3>2. 推論拔 VLM 一舉兩得</h3>
+                        <h3>2. 雙教師蒸餾 → 零教師推論</h3>
                         <ul class="ed-list">
-                            <li><span class="tag-inline" style="background:#33302c;border-color:#4b4640;color:#faf9f7">raw_no_vlm</span> 免除部署期 VLM 運算，同時把同部位 W-C 從 0.631 提升至 <strong>0.674</strong>。</li>
+                            <li>從純 BM 拔 VLM（W-C 0.674）進化至 <strong>0.7 EVL + 0.3 BM 雙教師蒸餾</strong>，純單模 DINOv2-B 推論直達 <strong>W-C 0.710 (p=0.008**)</strong> 與 <strong>Test AUC 0.9390</strong>。</li>
                         </ul>
                     </div>
                     <div class="ed-card dark-card enter-fade-up" style="--delay:0.26s; --card-accent:#e29a7c">
                         <h3>3. 銜接 Deck 04 與 Deck 05</h3>
                         <ul class="ed-list">
-                            <li>若追求極致同部位 W-C（0.733）請看 <strong>Deck 04（EndoVLM-LoRA）</strong>；若驗證可解釋性與忠實度請見 <strong>Deck 05（XAI）</strong>。</li>
+                            <li>教師端細節請看 <strong>Deck 04（EndoVLM-LoRA，W-C 0.733）</strong>；因果刪除忠實度與配對檢定請見 <strong>Deck 05（XAI）</strong>。</li>
                         </ul>
                     </div>
                 </div>
             </div>
             <footer class="slide-foot" style="border-color:rgba(250,249,247,0.14);color:var(--dark-muted)">
-                <span>Deck 03 · Kyoto-Guided Dual-Branch K-ABMIL &amp; 1D Distillation</span>
-                <span class="pg">10 / 10</span>
+                <span>Deck 03 · Kyoto-Guided Dual-Branch K-ABMIL &amp; Dual-Teacher 1D Distillation</span>
+                <span class="pg">11 / 11</span>
             </footer>
         </div>
     </section>

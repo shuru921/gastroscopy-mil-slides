@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>胃鏡幽門桿菌 MIL 完整實驗簡報（線上版）</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf9f7; --bg-depth: #f4efe6; --surface: #ffffff; --surface-2: #f2efe9;
+            --border: #dedad2; --text: #1c1a17; --text-body: #3f3a34; --text-muted: #5c5248;
+            --accent: #b83b2a; --accent-2: #d97757; --sage: #2d5e57; --slate: #3f5e7a;
+            --font-display: 'Fraunces', 'Noto Serif TC', Georgia, serif;
+            --font-body: 'Work Sans', 'Noto Sans TC', sans-serif;
+            --shadow-md: 0 8px 26px rgba(28, 26, 23, 0.08), 0 1px 3px rgba(28, 26, 23, 0.05);
+            --shadow-hover: 0 14px 36px rgba(28, 26, 23, 0.14), 0 2px 6px rgba(28, 26, 23, 0.06);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(ellipse 85% 60% at 88% 8%, rgba(217, 119, 87, 0.08), transparent 55%),
+                radial-gradient(ellipse 80% 70% at 10% 92%, var(--bg-depth), transparent 65%),
+                var(--bg);
+            color: var(--text); font-family: var(--font-body);
+            padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.2rem, 5vw, 4.5rem);
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap { max-width: 1120px; margin: 0 auto; }
+        header { padding-bottom: 1.4rem; border-bottom: 1px solid var(--border); position: relative; margin-bottom: 2rem; }
+        header::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 72px; height: 2.5px; background: var(--accent-2); }
+        .kicker { font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.45rem; display: block; }
+        h1 { font-family: var(--font-display); font-size: clamp(1.7rem, 3.2vw, 2.5rem); font-weight: 700; line-height: 1.22; margin-bottom: 0.55rem; }
+        .lead { color: var(--text-muted); font-size: 0.96rem; line-height: 1.55; max-width: 72ch; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.35rem; }
+        .deck-card {
+            display: flex; flex-direction: column; gap: 0.65rem; background: var(--surface);
+            border: 1px solid var(--border); border-top: 3.5px solid var(--card-accent, var(--accent));
+            border-radius: 12px; padding: 1.35rem 1.45rem; text-decoration: none; color: inherit;
+            box-shadow: var(--shadow-md); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .deck-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: var(--card-accent, var(--accent)); }
+        .deck-top { display: flex; justify-content: space-between; align-items: center; }
+        .deck-num { font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em; color: var(--card-accent, var(--accent)); text-transform: uppercase; }
+        .deck-badge { font-size: 0.74rem; font-weight: 600; padding: 0.18rem 0.55rem; border-radius: 999px; background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+        .deck-card h2 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+        .deck-card p { font-size: 0.9rem; color: var(--text-body); line-height: 1.52; flex: 1; }
+        .deck-foot { padding-top: 0.65rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted); }
+        .deck-foot .go { font-weight: 600; color: var(--card-accent, var(--accent)); }
+        footer { margin-top: 2.2rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <span class="kicker">Gastroscopy H. pylori MIL · Interactive Experiment Decks</span>
+            <h1>胃鏡幽門桿菌 MIL 完整實驗簡報（線上閱覽版）</h1>
+            <p class="lead">本線上專區收錄 74 組正式評測模型、消融實驗、因果忠實度與統計檢定結果（全冊皆為純數據、架構圖與量化曲線，不含任何臨床病人原始影像）。</p>
+        </header>
+
+        <main class="grid">
+            <a class="deck-card" href="./02-backbones-pooling-slides.html" style="--card-accent: var(--accent-2)">
+                <div class="deck-top"><span class="deck-num">Deck 01 · Baselines</span><span class="deck-badge">9 頁</span></div>
+                <h2>純視覺骨幹與 MIL 聚合機制消融</h2>
+                <p>DINOv2-B、DINOv3-B（Frozen/FT）、GastroNet、Stage-2 v2 與單 VLM（CLIP/BiomedCLIP）橫評；Gated-ABMIL / MeanPool / Sparsemax / Ranking 消融。</p>
+                <div class="deck-foot"><span>純視覺基線與聚合頭</span><span class="go">開啟簡報 →</span></div>
+            </a>
+
+            <a class="deck-card" href="./03-kyoto-dual-distill-slides.html" style="--card-accent: var(--sage)">
+                <div class="deck-top"><span class="deck-num">Deck 02 · Main Method</span><span class="deck-badge">10 頁</span></div>
+                <h2>Kyoto-Guided 雙路與蒸餾拔 VLM（1D）</h2>
+                <p>Zero-shot 京都先驗篩選、雙路融合（Kyoto / Hybrid / Align 0.5 / Tri-Fusion / CZ / WC-BPR），以及推論拔除 VLM 守住 0.938 AUC 並反升 W-C。</p>
+                <div class="deck-foot"><span>最高診斷 0.938–0.940</span><span class="go">開啟簡報 →</span></div>
+            </a>
+
+            <a class="deck-card" href="./04-endovlm-experiments-slides.html" style="--card-accent: var(--accent)">
+                <div class="deck-top"><span class="deck-num">Deck 03 · EndoVLM (1C)</span><span class="deck-badge">10 頁</span></div>
+                <h2>EndoVLM 單模型專題（全場最高 W-C 0.733）</h2>
+                <p>凍結三層表徵消融（cls768 / feat768 / fg512）、純跑凍結 vs. Baseline、無洩漏 Self-Bootstrapped LoRA、Text Branch 消融與全域 Pareto 取捨。</p>
+                <div class="deck-foot"><span>最高同部位定位 0.733</span><span class="go">開啟簡報 →</span></div>
+            </a>
+
+            <a class="deck-card" href="./05-faithfulness-stats-slides.html" style="--card-accent: var(--slate)">
+                <div class="deck-top"><span class="deck-num">Deck 04 · Faithfulness &amp; Stats</span><span class="deck-badge">6 頁</span></div>
+                <h2>因果忠實度與統計顯著性驗證</h2>
+                <p>Lesion Removal / Swap 因果介入實驗、Attention Deletion 忠實度曲線與 15 runs Paired Wilcoxon 檢定（臨床個案胃鏡原圖於現場 Meeting 檢視）。</p>
+                <div class="deck-foot"><span>因果介入與 p &lt; 0.0001</span><span class="go">開啟簡報 →</span></div>
+            </a>
+        </main>
+
+        <footer>
+            <span>操作方式：進入任一簡報後可用 ← → / Space 翻頁 · 點圖放大 · ESC 總覽 · F 全螢幕</span>
+            <span>數據來源：paper_metrics_official_k15.csv · results_lesion_removal · results_stats</span>
+        </footer>
+    </div>
+</body>
+</html>

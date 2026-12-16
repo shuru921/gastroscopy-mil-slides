@@ -932,7 +932,7 @@ img,
                 <article class="ed-card sand enter-fade-up" style="--delay:0.36s; --card-accent:var(--text)">
                     <h3>今日報告的三個核心結論</h3>
                     <ul class="ed-list">
-                        <li><strong>先驗大幅提升跨視角 W-P，但直接留 VLM 帶部位偏差：</strong>四種骨幹加先驗後 W-P 皆顯著上升（+0.09～+0.19），但 Zero-shot 先驗本身 W-C 僅 0.56–0.61；推論拔除 VLM（<span class="tag-inline">raw_no_vlm</span>）剝離部位偏差後 W-C 由 0.631 升至 0.674。</li>
+                        <li><strong>先驗大幅提升跨視角 W-P，但直接留 VLM 帶部位偏差：</strong>四種骨幹加先驗後 W-P 皆顯著上升（+0.09～+0.19），但 Zero-shot 先驗本身 W-C 僅 0.56–0.61；推論拔除 VLM（<span class="tag-inline">raw_no_vlm</span>）剝離部位偏差後 W-C 由 0.631 升至 0.674（只開 Align 更達 <strong>0.690</strong>）。</li>
                         <li><strong>EndoVLM-LoRA 單模型同部位最強（W-C 0.733），但診斷低於雙路：</strong>EndoVLM-LoRA 拿下最高 W-C（0.733），但 Test AUC 僅 0.904（低 DINOv2-B 約 0.036）。</li>
                         <li><strong>最新突破（雙教師排序蒸餾 → 純單模型推論）：</strong>訓練期以 <strong>0.7 EndoVLM-LoRA ＋ 0.3 BiomedCLIP</strong> 蒸餾單一 DINOv2-B，推論零教師即可同時達成 <strong>Test AUC 0.939、W-C 0.710（p=0.008**）、W-P 0.853、P@1 0.885、UP@1 0.707</strong>！</li>
                     </ul>
@@ -1091,7 +1091,7 @@ img,
                             <h3>1D. 雙路蒸餾 → 單路推論（raw_no_vlm 部署）</h3>
                             <ul class="ed-list">
                                 <li>訓練期以 <span class="tag-inline">L_align(0.5) + PriorDropout(0.5)</span> 蒸餾排序，推論時完全拔除 VLM（零 VLM 算力）。</li>
-                                <li>守住 Test AUC <strong>0.938</strong>（W-P 0.842 / P@1 0.894），拔除部位偏差後 W-C 反升至 <strong>0.674</strong>。</li>
+                                <li>守住 Test AUC <strong>0.938</strong>（W-P 0.842 / P@1 0.894），拔除部位偏差後 W-C 反升至 <strong>0.674</strong>（只開 Align 無 BPR 更達 <strong>0.690</strong>）。</li>
                             </ul>
                         </article>
                     </div>
@@ -1254,7 +1254,7 @@ img,
                         <article class="ed-card tint enter-fade-up" style="--delay:0.18s; --card-accent:var(--accent)">
                             <h3>為何從單教師升級雙教師？</h3>
                             <ul class="ed-list">
-                                <li>單教師 BiomedCLIP 拔 VLM（1D）止步於 <strong>W-C 0.674</strong>；加入 <strong>EndoVLM-LoRA（0.7）</strong>補強同部位細粒度對比，同時保留 <strong>BiomedCLIP（0.3）</strong>穩定跨視角語意。</li>
+                                <li>單教師 BiomedCLIP 拔 VLM（1D）止步於 <strong>W-C 0.674–0.690</strong>（Tri-Fusion 0.674 / Align 無 BPR 0.690）；加入 <strong>EndoVLM-LoRA（0.7）</strong>補強同部位細粒度對比，同時保留 <strong>BiomedCLIP（0.3）</strong>穩定跨視角語意。</li>
                             </ul>
                         </article>
                         <article class="ed-card sage enter-fade-up" style="--delay:0.26s; --card-accent:var(--sage)">
@@ -1326,9 +1326,9 @@ img,
                                 </thead>
                                 <tbody>
                                     <tr class="hl"><td>EndoVLM 100% SL 上界</td><td class="num em">0.9420</td><td class="num em-accent">0.841 [0.797, 0.883]</td><td class="num">100%</td><td class="num">0.942</td></tr>
-                                    <tr><td>EndoVLM-LoRA（0% SL）</td><td class="num">0.9039</td><td class="num em-accent">0.733 [0.687, 0.777]</td><td class="num">68%</td><td class="num">0.664</td></tr>
+                                    <tr><td>EndoVLM-LoRA（0% SL）</td><td class="num">0.9039</td><td class="num em-accent">0.733 [0.687, 0.777]</td><td class="num">68%</td><td class="num">0.663</td></tr>
                                     <tr class="hl"><td>DINOv2-B 100% SL 上界</td><td class="num">0.9266</td><td class="num em-accent">0.796 [0.753, 0.837]</td><td class="num">100%</td><td class="num">0.923</td></tr>
-                                    <tr><td>S2v2 雙教師蒸餾（0% SL）</td><td class="num em">0.9390</td><td class="num em-accent">0.710 [0.659, 0.757]</td><td class="num">71%</td><td class="num">0.885</td></tr>
+                                    <tr><td>S2v2 雙教師蒸餾（0% SL）</td><td class="num em">0.9390</td><td class="num em-accent">0.710 [0.664, 0.755]</td><td class="num">71%</td><td class="num">0.885</td></tr>
                                     <tr><td>S2v2 拔 VLM（0% SL）</td><td class="num em">0.9377</td><td class="num">0.674 [0.623, 0.726]</td><td class="num">59%</td><td class="num">0.894</td></tr>
                                     <tr><td>DINOv2-B Baseline（0% SL）</td><td class="num">0.9330</td><td class="num">0.648 [0.600, 0.697]</td><td class="num">50%</td><td class="num">0.817</td></tr>
                                 </tbody>
@@ -1417,7 +1417,7 @@ img,
                         <h3>本次 K-ABMIL 實驗設計限制</h3>
                         <ul class="ed-list">
                             <li><strong>p 值偏樂觀：</strong>15 次訓練共用 5 個折，非獨立樣本；<span class="tag-inline">p = 0.000061</span> 只代表 15 次同向，不直接等同效果量大。</li>
-                            <li><strong>W-C 尚未做配對檢定：</strong>目前僅單一估計與 ±0.05 CI，多數模型差距落於 CI 內（僅 EndoVLM-LoRA vs. 雙路最佳兩區間不重疊）。</li>
+                            <li><strong>舊網格 W-C 配對檢定尚待補齊：</strong>雙教師蒸餾（Slide 12）已補做同重抽樣配對 2,000-Bootstrap（p = 0.008** / p &lt; 0.001***）；其餘 82 組網格目前僅報 ±0.05 CI，多數差距落於 CI 內。</li>
                             <li><strong>全域 Z-score 含 2023 未標註影像：</strong>不開 Align 時僅等價縮放 γ；開 Align 時餘弦相似度受 μ 平移微幅影響。</li>
                             <li><strong>視覺化案例屬挑選展示：</strong>#116 與 #108 用於直觀說明，不能替代定量推論。</li>
                         </ul>

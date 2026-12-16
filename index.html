@@ -57,14 +57,14 @@
         <header>
             <span class="kicker">Gastroscopy H. pylori MIL · Interactive Experiment Decks</span>
             <h1>胃鏡幽門桿菌 MIL 完整實驗簡報（線上閱覽版）</h1>
-            <p class="lead">本線上專區收錄 82 組官方同部位評測（全系列 101 組實驗）、2×2 Loss 消融、雙教師蒸餾突破（0.939 AUC × 0.710 W-C）、100% SL 雙上界與因果忠實度驗證（全冊皆為純數據、架構圖與量化曲線，不含任何臨床病人原始影像）。</p>
+            <p class="lead">本線上專區收錄 82 組官方同部位評測（全系列 101 組實驗）、2×2 Loss 消融、EndoVLM-LoRA 同部位定位（W-C 0.733）與蒸餾單模型、100% SL 雙上界與因果忠實度驗證（全冊皆為純數據、架構圖與量化曲線，不含任何臨床病人原始影像）。</p>
         </header>
 
         <main class="grid">
             <a class="deck-card" href="./01-overview-slides.html" style="--card-accent: var(--slate)">
-                <div class="deck-top"><span class="deck-num">Deck 01 · Overview</span><span class="deck-badge">16 頁 · 總覽主線</span></div>
+                <div class="deck-top"><span class="deck-num">Deck 01 · Overview</span><span class="deck-badge">19 頁 · 總覽主線</span></div>
                 <h2>研究總覽與全域主線（Executive Overview）</h2>
-                <p>10 分鐘掌握全局：臨床動機、W-P → 官方 W-C 演進、1A–1D 與雙路架構對照、雙教師排序蒸餾（W-C 0.710 / Test 0.939）、100% SL 雙上界（0.796 / 0.841）與 BPR Top-K 敏感度。</p>
+                <p>10 分鐘掌握全局：臨床動機、W-P → 官方 W-C 演進、1A–1D 與雙路架構對照、EndoVLM-LoRA 與教師蒸餾單模型、100% SL 雙上界（0.796 / 0.841）與 BPR Top-K 敏感度。</p>
                 <div class="deck-foot"><span>總覽主線（不含臨床原圖）</span><span class="go">開啟簡報 →</span></div>
             </a>
 
@@ -83,10 +83,10 @@
             </a>
 
             <a class="deck-card" href="./04-endovlm-experiments-slides.html" style="--card-accent: var(--accent)">
-                <div class="deck-top"><span class="deck-num">Deck 04 · EndoVLM &amp; Dual-Teacher</span><span class="deck-badge">11 頁</span></div>
-                <h2>EndoVLM 專題與雙教師蒸餾大突破（0.939 × 0.710）</h2>
-                <p>三層表徵消融、Self-Bootstrapped LoRA（W-C 0.733）、Text Branch 消融，以及 0.7 EVL + 0.3 BM 雙教師蒸餾進單一 DINOv2-B 攻進右上理想區。</p>
-                <div class="deck-foot"><span>單模型 0.939 × 0.710</span><span class="go">開啟簡報 →</span></div>
+                <div class="deck-top"><span class="deck-num">Deck 04 · EndoVLM</span><span class="deck-badge">11 頁</span></div>
+                <h2>EndoVLM 專題：LoRA 同部位定位與教師蒸餾</h2>
+                <p>三層表徵消融、Self-Bootstrapped LoRA（W-C 0.733）、Text Branch 消融，以及以 EndoVLM-LoRA 為教師蒸餾進單一 DINOv2-B（0.938 × 0.698）。</p>
+                <div class="deck-foot"><span>W-C 0.733 · 蒸餾 0.698</span><span class="go">開啟簡報 →</span></div>
             </a>
 
             <a class="deck-card" href="./05-faithfulness-stats-slides.html" style="--card-accent: var(--slate)">

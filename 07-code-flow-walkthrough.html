@@ -159,7 +159,7 @@ th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1p
 <p>KD 固定用 λ=0.1。程式的 <code>LAMBDAS</code> 還留著 0.5 和 1，已經跑完，只當敏感度分析，不放進主要比較。</p>
 
 <h2>12-23 那張表的欄位怎麼對應</h2>
-<p>表上每一欄＝步驟 1 送進聚合器的 768 維 ＋ 步驟 2 的 p。聚合器都是 ABMIL（λ＝0.1、γ＝1）。差值欄 Frozen − Tuned 是同一個 768、只換 p。</p>
+<p>表上每一欄＝步驟 1 送進聚合器的 768 維 ＋ 步驟 2 的 p。每個主幹先列 ABMIL 的 5 種設定，再列 Mean 的 2 種（無 Kyoto、KD；Mean 的 KD 是 Pearson）；λ＝0.1、γ＝1。差值欄 Frozen − Tuned 是同一個 768、只換 p。</p>
 <div class="scroll"><table><tr><th>表上的欄</th><th>步驟 1：768 維</th><th>步驟 2：p</th></tr>
 <tr><td>全凍結（768、512 都凍結）</td><td>凍結的原版 VLM</td><td>凍結的原版 VLM（Frozen＝Tuned）</td></tr>
 <tr><td>LoRA（Tuned-512）</td><td>LoRA 編碼器</td><td>LoRA 的 768 → 原版投影</td></tr>

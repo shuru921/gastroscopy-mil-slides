@@ -174,7 +174,7 @@ th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1p
 <tr><td>512 維用哪個來源</td><td>Frozen-512：各入口的 <code>prior_csv</code>（每個 VLM 一個 CSV）；Tuned-512：<code>make_ft512_kyoto_priors.py:53</code> 產生 CSV、<code>run_grid54_abmil_ft512.py:31</code>（ABMIL）與 <code>run_grid54_agg_tuned512.py:35</code>（Mean、第二輪）指定</td><td>步驟 2、3、4</td></tr>
 <tr><td>CLIP 的特徵版本</td><td><code>extract_vlm_feat768.py:20</code>（clipq＝QuickGELU）、<code>train_vlm_grid_encoder.py:31</code></td><td>步驟 1、3、4</td></tr>
 <tr><td>六項怎麼合成 p</td><td><code>train_kyoto_guided_abmil.py:108</code></td><td>步驟 3、4</td></tr>
-<tr><td>LoRA／FT 的損失與 epoch</td><td><code>train_endovlm_lora_kyoto6.py:76</code>、預設值在 <code>train_endovlm_lora_kyoto6.py:234</code></td><td>步驟 1、3、4</td></tr>
+<tr><td>LoRA／FT 的損失與 epoch</td><td><code>train_endovlm_lora_kyoto6.py:82</code>、預設值在 <code>train_endovlm_lora_kyoto6.py:248</code></td><td>步驟 1、3、4</td></tr>
 <tr><td>聚合器的 epoch、學習率</td><td><code>run_endovlm_pilot.py:191</code>、<code>run_endovlm_pilot.py:202</code></td><td>步驟 3、4</td></tr>
 <tr><td>新增聚合器</td><td><code>grid_aggregators.py:317</code>，再加到 <code>run_grid54_agg.py:24</code></td><td>步驟 3、4</td></tr>
 <tr><td>只重算表格</td><td>入口指令加 <code>--summary_only</code></td><td>步驟 4</td></tr></table></div>

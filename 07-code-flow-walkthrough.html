@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>程式怎麼跑：逐步說明</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:40px 24px 80px}
+h1{font-size:36px;line-height:1.25;margin:0 0 12px}h2{font-size:26px;line-height:1.35;margin:64px 0 12px;padding-top:18px;border-top:4px solid #111}
+h3{font-size:20px;margin:40px 0 6px;display:flex;gap:12px;align-items:baseline}
+h3 b{background:#ffe600;min-width:34px;text-align:center;border-radius:4px;flex:none}
+p,ul,ol{max-width:44em;margin:8px 0 14px}li{margin:6px 0}
+a{color:#2b5d92}code{font:.86em "DejaVu Sans Mono",Consolas,Menlo,monospace;overflow-wrap:anywhere}
+.fig{display:block;border:1px solid #c4c4bf}.fig img{display:block;width:100%}
+figure{margin:14px 0 18px}figcaption{font-size:14px;margin-bottom:4px}
+pre{margin:0;background:#f7f7f5;border:1px solid #dcdcd7;padding:12px 14px;overflow-x:auto;font:14px/1.65 "DejaVu Sans Mono",Consolas,Menlo,monospace}
+pre .n{display:inline-block;width:3.2em;color:#8a8a85;user-select:none}
+mark{background:none;color:inherit;font-weight:700}mark.r{color:#b8324a}mark.b{color:#2b5d92}mark.y{background:#ffe600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15.5px;margin:10px 0 18px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid #dcdcd7}th{border-bottom:2px solid #111;white-space:nowrap}
+.r{color:#b8324a}.b{color:#2b5d92}
+</style></head><body><main><p><a href="./index.html">← 簡報目錄</a></p>
+<h1>程式怎麼跑：從一行指令到 W-P、W-C 與 Test AUC</h1>
+<p>範圍是單路網格，也就是 <a href="./06-vlm-kyoto-grid-progress-slides.html">Deck 06</a>「目前結果」那一頁的實驗。先看總圖，再跟著其中一格從頭走到尾。</p>
+<p><strong>12-23 更新：</strong>512 維 Kyoto 分支有兩種來源（Frozen-512／Tuned-512）、KD（softmax 後）、CLIP 改用 QuickGELU、「凍結」改稱「全凍結」，並加上 12-23 那張表的欄位對照。</p>
+<a class="fig" href="07-code-flow-architecture.jpg"><img alt="完整架構圖：五個步驟的啟動方式、模型與資料流、對應程式" src="07-code-flow-architecture.jpg"></a>
+<p>點圖可以開原始大小。</p>
+
+<h2>跟著一格走一遍</h2>
+<p>例子是 EndoVLM × LoRA × ABMIL × KD＋F1（λ=0.1，γ=1）。選它是因為 <span class="r">① F1</span> 和 <span class="b">② KD</span> 兩條路都會用到。
+圖上步驟 0–2 的檔案這時已經做好，所以從步驟 3 開始。</p>
+
+<h3><b>1</b>下指令</h3>
+<pre>ksub -J g54-abmil-endovlm-lora kjob_grid54_abmil.sh endovlm lora</pre>
+<p><code>kjob_grid54_abmil.sh</code> 先確認 15 個特徵檔（3 個編碼器 seed × 5 fold）都在，不在就等，最多等 2 小時。接著執行
+<code>python run_grid54_abmil.py --bb endovlm --ts lora --workers 15</code>。</p>
+
+<h3><b>2</b>把指令變成一張設定清單</h3>
+<p><code>configure()</code> 決定讀哪個特徵、哪個 Kyoto 分數檔、結果寫到哪裡，再列出要跑的設定。每種設定只是一個字典，差別只在 <code>gamma</code> 和 <code>lambda_align</code>。主要的有 4 種：無 Kyoto、F1（Fusion）、KD（λ=0.1）、KD（λ=0.1）＋F1，共 4 × 15 ＝ 60 次訓練。KD（softmax 後）另由 <code>run_grid54_abmil_kdsoft.py</code> 跑（見第 6 步）。</p>
+<figure><figcaption><code>run_grid54_abmil.py:37</code></figcaption><pre><span class="n">37</span>def spec(tag, g, lam):
+<span class="n">38</span>    return {&quot;tag&quot;: tag, &quot;mode&quot;: &quot;kyoto&quot;, &quot;features&quot;: feat, **prior, &quot;gamma&quot;: g, &quot;lambda_align&quot;: lam}
+<span class="n">39</span> 
+<span class="n">40</span>K.SPECS = [spec(f&quot;{pre}_l0&quot;, 0.0, 0.0), spec(f&quot;{pre}_f1_g1&quot;, 1.0, 0.0)]
+<span class="n">41</span>K.NAME = {f&quot;{pre}_l0&quot;: f&quot;ABMIL, no KD, no F ({bb} {ts})&quot;, f&quot;{pre}_f1_g1&quot;: &quot;F1 only (γ=1)&quot;}
+<span class="n">42</span>for lam in LAMBDAS:
+<span class="n">43</span>    t = f&quot;{pre}_kd_l{lam:g}&quot;
+<span class="n">44</span>    K.SPECS.append(spec(t, 0.0, lam))
+<span class="n">45</span>    K.NAME[t] = f&quot;KD only (λ={lam:g}, teacher {PRIORS[bb][1]})&quot;
+<span class="n">46</span>for lam in LAMBDAS:
+<span class="n">47</span>    t = f&quot;{pre}_kd_l{lam:g}_f1_g1&quot;
+<span class="n">48</span>    K.SPECS.append(spec(t, 1.0, lam))
+<span class="n">49</span>    K.NAME[t] = f&quot;KD (λ={lam:g}) + F1 (γ=1)&quot;
+<span class="n">50</span>K.CONTROL = f&quot;{pre}_l0&quot;
+<span class="n">51</span>K.REFS = [(&quot;1C&quot;, &quot;endovlm_lora_feat768_baseline&quot;)]</pre></figure>
+<p>這支檔案自己不訓練。它把設定塞進 <code>run_kyoto6_kd.py</code>（程式裡叫 <code>K</code>），再呼叫 <code>K.main()</code>。Mean 和第二輪聚合器的入口也是同樣做法。</p>
+
+<h3><b>3</b>跳過做過的，其餘分給 15 個程序</h3>
+<figure><figcaption><code>run_kyoto6_kd.py:179</code></figcaption><pre><span class="n">179</span><mark class="y">    todo = [s for s in SPECS if not os.path.isfile(os.path.join(R.PILOT_OOF_DIR, f&quot;{s[&#x27;tag&#x27;]}.json&quot;))]</mark>
+<span class="n">180</span>    if todo:
+<span class="n">181</span>        R.run_specs(todo, args.workers)
+<span class="n">182</span>summarize()</pre></figure>
+<p>已經有結果 JSON 的設定會直接跳過。<code>run_specs()</code>（<code>run_endovlm_pilot.py:282</code>）把每種設定拆成 5 fold × 3 seed＝15 次訓練，15 個程序同時跑，每個程序用 1 個 CPU 執行緒。</p>
+
+<h3><b>4</b>一次訓練先讀資料</h3>
+<p><code>run_job(設定, fold=0, seed=0)</code> 先把 seed 0 對到編碼器 seed 42，讀 <code>features/endovlm_lora_s42/fold0.pt</code>。seed 1 和 2 對到 1042 和 2042。
+接著把每張影像的 6 個 Kyoto 分數合成 1 個數字 p，最後依病人分袋；一位病人有 N 張影像，就有 N 個 p。</p>
+<p><strong>送進聚合器的 768 維，和算 p 用的 512 維，可以來自不同的編碼器。</strong>768 維一律來自步驟 1（全凍結、LoRA 或 FT）。p 則有兩種來源：</p>
+<ul>
+<li><strong>Frozen-512（原本網格）</strong>：用凍結的原版 VLM 事先算好，存成每個 VLM 一個 CSV；全凍結、LoRA、FT 讀的是同一個檔。用原版 EndoVLM 重算，和這個檔完全一致。</li>
+<li><strong>Tuned-512（12-21 FT、12-22 LoRA 新增）</strong>：把步驟 1 訓練後的 768 維送進同一個原版投影（768→512，不訓練），再和同一組文字向量算 cosine（<code>make_ft512_kyoto_priors.py:53</code>）。
+每個 seed × fold 各一個 CSV；<code>prior_csv</code> 裡帶 <code>{eseed}</code>、<code>{fold}</code>，訓練時由 <code>run_endovlm_pilot.py:168</code> 換成自己的那一份。入口有兩個：ABMIL 是 <code>run_grid54_abmil_ft512.py --ts ft|lora</code>（4 種接 Kyoto 設定，12-21 FT、12-22 LoRA）；Mean 和第二輪 6 種聚合器是 <code>run_grid54_agg_tuned512.py:35</code>（F1、KD、KD＋F1，Mean 與 Top-k 只有 KD；12-23）。</li>
+</ul>
+<p>兩者只差在投影前的 768 從哪來。全凍結時兩者相同；「無 Kyoto」不讀 p，所以兩版共用同一組結果。</p>
+<figure><figcaption><code>train_kyoto_guided_abmil.py:120</code></figcaption><pre><span class="n">120</span>if prior_type == &quot;kyoto6_meanz&quot;:
+<span class="n">121</span>    return ((m - m.mean()) / m.std()).mean(axis=1).to_numpy()</pre></figure>
+<div class="scroll"><table><tr><th>fold 0</th><th>病人（Hp 陽性）</th><th>影像</th><th>用途</th></tr>
+<tr><td>訓練</td><td>263（84）</td><td>8,562</td><td>更新權重</td></tr>
+<tr><td>驗證</td><td>64（20）</td><td>2,153</td><td>挑 epoch、輸出單張分數給 W-P、W-C</td></tr>
+<tr><td>2023 測試</td><td>175（50）</td><td>5,243</td><td>只算 Test AUC</td></tr></table></div>
+
+<h3><b>5</b>一位病人通過模型</h3>
+<p>下面是 ABMIL 的前向計算。<span class="r">紅色那一行就是 ① F1</span>：γ=1 時把 p 加到 attention 上；γ=0 時整段跳過，p 完全不參與。</p>
+<figure><figcaption><code>train_kyoto_guided_abmil.py:83</code></figcaption><pre><span class="n">83</span>def forward(self, features, prior_scores=None):
+<span class="n">84</span>    hidden = self.feature_projection(features)
+<span class="n">85</span>    raw_scores = self.attention_score(
+<span class="n">86</span>        self.attention_v(hidden) * self.attention_u(hidden)
+<span class="n">87</span>    ).squeeze(1)
+<span class="n">88</span> 
+<span class="n">89</span>    gamma = self.current_gamma
+<span class="n">90</span>    if prior_scores is not None and gamma &gt; 0:
+<span class="n">91</span><mark class="r">        guided_scores = raw_scores + gamma * prior_scores</mark>
+<span class="n">92</span>    else:
+<span class="n">93</span>        guided_scores = raw_scores
+<span class="n">94</span> 
+<span class="n">95</span>    attention = F.softmax(guided_scores, dim=0)
+<span class="n">96</span>    bag_repr = attention.unsqueeze(0) @ hidden
+<span class="n">97</span>    logits = self.classifier(bag_repr)
+<span class="n">98</span>    return logits, guided_scores, raw_scores
+<span class="n">99</span> </pre></figure>
+<div class="scroll"><table><tr><th>變數</th><th>形狀（這位病人 28 張）</th><th>意思</th></tr>
+<tr><td><code>features</code></td><td>[28, 768]</td><td>28 張影像的特徵</td></tr>
+<tr><td><code>hidden</code></td><td>[28, 256]</td><td>降維後的特徵</td></tr>
+<tr><td><code>raw_scores</code></td><td>[28]</td><td>模型自己的 attention 分數，即圖上的 a</td></tr>
+<tr><td><code>guided_scores</code></td><td>[28]</td><td>a＋γ·p；W-P、W-C 用這個分數替影像排序</td></tr>
+<tr><td><code>attention</code></td><td>[28]，總和 1</td><td>softmax 後的權重</td></tr>
+<tr><td><code>bag_repr</code></td><td>[1, 256]</td><td>整位病人的特徵</td></tr>
+<tr><td><code>logits</code></td><td>[1, 2]</td><td>病人 Hp 陰性／陽性</td></tr></table></div>
+
+<h3><b>6</b>算損失、更新權重</h3>
+<p>每次一位病人。先算病人分類的交叉熵；<span class="b">藍色那一行是 ② KD</span>：陽性病人再加上 λ ×（1 − cos(a, p)）。KD 看的是還沒加 p 的 <code>raw_scores</code>，也就是 softmax 前的分數，所以和 F1 可以同時開。</p>
+<figure><figcaption><code>run_endovlm_pilot.py:209</code></figcaption><pre><span class="n">209</span>if mode == &quot;kyoto&quot;:
+<span class="n">210</span>    prior = b[&quot;prior&quot;]
+<span class="n">211</span>    prior_in = None if (prior_dropout &gt; 0 and rng.random() &lt; prior_dropout) else prior
+<span class="n">212</span>    logits, _, raw_s = model(b[&quot;x&quot;], prior_in)
+<span class="n">213</span>    loss = F.cross_entropy(logits, label)
+<span class="n">214</span>    if lambda_align &gt; 0 and b[&quot;label&quot;] == 1:
+<span class="n">215</span><mark class="b">        loss = loss + lambda_align * W.compute_alignment_loss(raw_s, prior, align_loss=kd_loss)</mark></pre></figure>
+<p><strong>另一種接法：softmax 後的 KD。</strong>12-21 補跑，只跑 ABMIL、λ＝0.1、不加 F1（<code>run_grid54_abmil_kdsoft.py</code>）。差別如下：</p>
+<div class="scroll"><table><tr><th></th><th>softmax 前（主要設定）</th><th>softmax 後（12-21 補跑）</th></tr>
+<tr><td>比對的東西</td><td>分數 a 和 p</td><td>權重 α 和 softmax(p)</td></tr>
+<tr><td>損失</td><td>1 − cos(a, p)</td><td>KL(softmax(p) ‖ softmax(a))，因為兩邊都是總和為 1 的權重</td></tr>
+<tr><td>能接的聚合器</td><td>全部（Mean、Top-k 改對單張分數）</td><td>只有有 attention 的</td></tr>
+<tr><td>程式在哪裡</td><td><code>train_kyoto_guided_abmil.py:284</code></td><td>同一個函式的 <code>kl_softmax</code> 分支（<code>train_kyoto_guided_abmil.py:296</code>）</td></tr></table></div>
+<p>softmax 後的 KD 和 F1 目前不能同時開（程式會直接報錯），要先決定接法：α 已經加過 p，再要求它像 softmax(p)，會把模型自己的 a 壓平，只剩 Kyoto 在決定權重。</p>
+
+<h3><b>7</b>每個 epoch 看一次驗證 AUC</h3>
+<figure><figcaption><code>run_endovlm_pilot.py:231</code></figcaption><pre><span class="n">231</span><mark class="y">vauc = float(roc_auc_score(yv, val_probs()))  # epoch selection: val patient AUC (prior on, as eval_wc_all)</mark>
+<span class="n">232</span>if vauc &gt; best_val:
+<span class="n">233</span>    best_val = vauc
+<span class="n">234</span>    best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}</pre></figure>
+<p>共 50 個 epoch，最後載回驗證病人 AUC 最高的那一組權重。這裡只用病人標籤，沒有用到單張標註、W-P、W-C 或 2023 資料。</p>
+
+<h3><b>8</b>存檔</h3>
+<p>15 次訓練都完成後，<code>finalize()</code>（<code>run_endovlm_pilot.py:260</code>）合併成 <code>results_wc/oof_scores_grid54/g54_endovlm_lora_abmil_kd_l0.1_f1_g1.json</code>。
+327 位病人各剛好在一個 fold 當驗證，所以每張影像有 3 個分數（3 個 seed），另外有 15 個 Test AUC。模型權重沒有存。</p>
+
+<h3><b>9</b>算三個指標</h3>
+<div class="scroll"><table><tr><th>指標</th><th>回答的問題</th><th>資料與標籤</th><th>怎麼算</th></tr>
+<tr><td><strong>W-P</strong></td><td>同一位病人裡，陽性影像有沒有排在陰性影像前面</td><td>2020 驗證病人，單張標註</td><td>每位病人算一個 AUC，104 個平均</td></tr>
+<tr><td><strong class="r">W-C</strong>（主要）</td><td>同一位病人、<strong>同一種視角</strong>裡，有沒有排對</td><td>同上</td><td>每位病人依視角群（k15）分組，組內有陽也有陰才算，229 個 AUC 平均</td></tr>
+<tr><td><strong>Test AUC</strong></td><td>整位病人是不是 Hp 陽性</td><td>2023 外部測試 175 位，病人標籤</td><td>15 個模型各算一個 AUC，再平均</td></tr></table></div>
+<p>W-P 和 W-C 用同一批分數：先把 3 個 seed 的分數平均，再配上單張標註。只有同時有陽性和陰性影像的病人能算，所以是 104 位。
+兩者只差在分組：W-P 把一位病人的所有影像放在一起比，模型只要偏好某些部位就可能得高分；W-C 只在同一種視角裡比，大幅減少這個影響。</p>
+<figure><figcaption><code>eval_paper_metrics.py:83</code></figcaption><pre><span class="n">83</span><mark class="y">wp_arr.append(mannwhitney_auc(s_v, lab_v))</mark></pre></figure>
+<figure><figcaption><code>eval_paper_metrics.py:97</code></figcaption><pre><span class="n">97</span>if 0 &lt; lab_v[mk].sum() &lt; mk.sum():
+<span class="n">98</span><mark class="r">    sv_list.append(mannwhitney_auc(s_v[mk], lab_v[mk]))</mark></pre></figure>
+<figure><figcaption><code>run_endovlm_pilot.py:254</code></figcaption><pre><span class="n">254</span><mark class="y">&quot;test_auc_prior&quot;: float(roc_auc_score(yt, pt_prior)),</mark></pre></figure>
+<div class="scroll"><table><tr><th>EndoVLM × LoRA × ABMIL</th><th>W-P</th><th>W-C</th><th>Test AUC</th></tr>
+<tr><td>KD＋F1（這個例子）</td><td>0.747</td><td>0.734</td><td>0.899</td></tr>
+<tr><td>無 Kyoto（對照）</td><td>0.798</td><td>0.733</td><td>0.902</td></tr></table></div>
+<p><code>summarize()</code>（<code>run_kyoto6_kd.py:98</code>）把三個指標寫進每組的 CSV，並檢定 W-C 和 Test AUC 的差；W-P 只報數值。
+最後 <code>make_grid54_summary.py</code> 把 18 組合併成 54 格總表。總表只有 W-C 和 Test AUC，要看 W-P 請開每組的 CSV。</p>
+<p>12-21 之後的表（KD softmax 後、Frozen／Tuned）也用病人配對 bootstrap 檢定 W-P：<code>make_grid54_ft512_summary.py:38</code> 算全凍結／LoRA／FT × Frozen-512／Tuned-512 的差值，<code>draw_ft512_clipq_tables.py:171</code> 畫成 12-23 的表。</p>
+
+<h2>每種設定差在哪裡</h2>
+<div class="scroll"><table><tr><th>設定</th><th>λ</th><th>γ</th><th>訓練時</th><th>推論時</th></tr>
+<tr><td>無 Kyoto（EndoVLM × LoRA 這格就是 1C 的做法）</td><td>0</td><td>0</td><td>不用 p</td><td>不用 p</td></tr>
+<tr><td class="r">F1（Fusion）</td><td>0</td><td>1</td><td>attention 加 p</td><td>attention 加 p</td></tr>
+<tr><td class="b">KD</td><td>0.1</td><td>0</td><td>損失多一項</td><td>不用 p</td></tr>
+<tr><td>KD＋F1</td><td>0.1</td><td>1</td><td>兩者都有</td><td>attention 加 p</td></tr>
+<tr><td class="b">KD（softmax 後，只有 ABMIL）</td><td>0.1</td><td>0</td><td>損失多一項 KL(softmax(p) ‖ softmax(a))</td><td>不用 p</td></tr>
+<tr><td>Mean、Top-k 的 KD</td><td>0.1</td><td>—</td><td>1 − Pearson(單張分數, p)</td><td>不用 p</td></tr></table></div>
+<p>KD 固定用 λ=0.1。程式的 <code>LAMBDAS</code> 還留著 0.5 和 1，已經跑完，只當敏感度分析，不放進主要比較。</p>
+
+<h2>12-23 那張表的欄位怎麼對應</h2>
+<p>表上每一欄＝步驟 1 送進聚合器的 768 維 ＋ 步驟 2 的 p。聚合器都是 ABMIL（λ＝0.1、γ＝1）。差值欄 Frozen − Tuned 是同一個 768、只換 p。</p>
+<div class="scroll"><table><tr><th>表上的欄</th><th>步驟 1：768 維</th><th>步驟 2：p</th></tr>
+<tr><td>全凍結（768、512 都凍結）</td><td>凍結的原版 VLM</td><td>凍結的原版 VLM（Frozen＝Tuned）</td></tr>
+<tr><td>LoRA（Tuned-512）</td><td>LoRA 編碼器</td><td>LoRA 的 768 → 原版投影</td></tr>
+<tr><td>LoRA（Frozen-512）</td><td>LoRA 編碼器</td><td>凍結的原版 VLM</td></tr>
+<tr><td>FT（Tuned-512）</td><td>FT 編碼器</td><td>FT 的 768 → 原版投影</td></tr>
+<tr><td>FT（Frozen-512）</td><td>FT 編碼器</td><td>凍結的原版 VLM</td></tr></table></div>
+
+<h2>想改什麼，改哪裡</h2>
+<div class="scroll"><table><tr><th>想改的東西</th><th>位置</th><th>要重跑圖上的</th></tr>
+<tr><td>Kyoto 六項的句子</td><td><code>extract_biomedclip_kyoto6_prior.py:42</code>（三個 VLM 共用）</td><td>步驟 2、3、4</td></tr>
+<tr><td>KD 的損失</td><td><code>train_kyoto_guided_abmil.py:284</code>（ABMIL）、<code>run_endovlm_pilot.py:146</code>（Mean、Top-k）、<code>grid_aggregators.py:324</code>（第二輪）</td><td>步驟 3、4</td></tr>
+<tr><td>512 維用哪個來源</td><td>Frozen-512：各入口的 <code>prior_csv</code>（每個 VLM 一個 CSV）；Tuned-512：<code>make_ft512_kyoto_priors.py:53</code> 產生 CSV、<code>run_grid54_abmil_ft512.py:31</code>（ABMIL）與 <code>run_grid54_agg_tuned512.py:35</code>（Mean、第二輪）指定</td><td>步驟 2、3、4</td></tr>
+<tr><td>CLIP 的特徵版本</td><td><code>extract_vlm_feat768.py:20</code>（clipq＝QuickGELU）、<code>train_vlm_grid_encoder.py:31</code></td><td>步驟 1、3、4</td></tr>
+<tr><td>六項怎麼合成 p</td><td><code>train_kyoto_guided_abmil.py:108</code></td><td>步驟 3、4</td></tr>
+<tr><td>LoRA／FT 的損失與 epoch</td><td><code>train_endovlm_lora_kyoto6.py:76</code>、預設值在 <code>train_endovlm_lora_kyoto6.py:234</code></td><td>步驟 1、3、4</td></tr>
+<tr><td>聚合器的 epoch、學習率</td><td><code>run_endovlm_pilot.py:191</code>、<code>run_endovlm_pilot.py:202</code></td><td>步驟 3、4</td></tr>
+<tr><td>新增聚合器</td><td><code>grid_aggregators.py:317</code>，再加到 <code>run_grid54_agg.py:24</code></td><td>步驟 3、4</td></tr>
+<tr><td>只重算表格</td><td>入口指令加 <code>--summary_only</code></td><td>步驟 4</td></tr></table></div>
+<p><strong>改完重跑前，要換一個 tag 或先移走舊的結果 JSON。</strong>否則 <code>K.main()</code> 會以為已經做過而跳過，表格仍是舊數字，也不會報錯。編碼器也一樣：腳本帶了 <code>--skip_existing</code>，特徵檔已存在就不重訓。</p>
+
+<h2>容易看錯的地方</h2>
+<ul>
+<li><strong>p 的標準化用到全部 15,958 張影像</strong>，包含驗證病人和 2023 測試集。沒有用到標籤，但寫論文時要交代。位置：<code>eval_kyoto_extended.py:52</code>。</li>
+<li><strong>表上的 W-C 是 3 個 seed 分數平均後才算的</strong>，和「每個 seed 各算一次再平均」是不同的數字，比較時不要混用。這一格前者是 0.734，後者是 0.718。</li>
+<li><strong>報表裡「no prior at inference」那幾列</strong>，是訓練時接了 F1、推論時把 p 拿掉的結果，不是另外訓練的模型。</li>
+<li><strong>CLIP 一律用 QuickGELU（clipq）</strong>：12-21 以前的 CLIP 768 維特徵誤用一般 GELU。網格的 CLIP 格子已用 QuickGELU 重跑（<code>run_grid54_clipq.py</code>），但第二輪聚合器的 CLIP 還是舊版。Kyoto 的 512 維一直都是用 QuickGELU 算的。</li>
+<li><strong>從 tag 分辨 Frozen-512 和 Tuned-512</strong>：Tuned-512 的 tag 多一段 <code>_&lt;ts&gt;512_</code>（例如 <code>g54_endovlm_lora_mean_lora512_kd_l0.1</code>），沒有這一段的就是 Frozen-512；結果 JSON 裡的 <code>prior_csv</code> 也看得出來（帶 <code>kyoto6_ft512/</code> 的是 Tuned-512）。全凍結沒有 Tuned-512：兩者相同，不重跑。</li>
+<li><strong>部分腳本註解已經過時</strong>，例如 <code>kjob_grid54_abmil.sh</code> 和 <code>run_grid54_agg.py</code> 開頭還寫 4 個 λ（含 λ=2）。實際執行的是 <code>LAMBDAS = (0.1, 0.5, 1.0)</code>。</li>
+</ul>
+</main></body></html>
